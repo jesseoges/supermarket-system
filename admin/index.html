@@ -1,101 +1,290 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Supermarket Admin</title>
+<title>Mummy Zoe Super Store | Admin</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root{
---purple:#6d28d9;
---light:#f3e8ff;
---dark:#32105f;
---bg:#f8f7fc;
---border:#e5ddf1;
+--purple:#57258c;
+--deep:#32105f;
+--lavender:#f3ecfa;
+--bg:#faf8fc;
+--border:#e9e1f0;
+--text:#30283a;
+--muted:#82798c;
+--white:#fff;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#252039}
-header{background:var(--purple);color:white;padding:22px}
-header h1{margin:0;font-size:24px}
-header p{margin:7px 0 0}
-.container{max-width:1100px;margin:auto;padding:20px}
-.panel{background:white;border-radius:14px;padding:20px;margin-bottom:20px;border:1px solid var(--border);box-shadow:0 3px 12px rgba(50,16,95,.04)}
-h2{color:var(--dark);margin-top:0}
-input,select,textarea,button{font:inherit;padding:12px;border-radius:9px;border:1px solid var(--border);width:100%;margin:6px 0}
-button{background:var(--purple);color:white;border:none;font-weight:bold;cursor:pointer}
-button:hover{opacity:.9}
-button:disabled{opacity:.6;cursor:not-allowed}
-button.secondary{background:var(--light);color:var(--dark)}
-button.danger{background:#dc2626}
-button.small{width:auto;padding:9px 14px;margin:3px}
+body{
+margin:0;
+font-family:'DM Sans',Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+header{
+background:linear-gradient(120deg,#32105f,#7040a0);
+color:white;
+padding:27px 22px;
+}
+.header-inner{
+max-width:1150px;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:15px;
+}
+header h1{
+font-family:'Playfair Display',serif;
+font-size:29px;
+margin:0;
+}
+header p{
+margin:7px 0 0;
+font-size:13px;
+color:#e6d8f3;
+}
+.container{
+max-width:1150px;
+margin:auto;
+padding:25px 20px;
+}
+.panel{
+background:white;
+border:1px solid var(--border);
+border-radius:15px;
+padding:23px;
+margin-bottom:20px;
+box-shadow:0 5px 20px rgba(50,16,95,.035);
+}
+h2{
+font-family:'Playfair Display',serif;
+color:var(--deep);
+font-size:23px;
+margin:0 0 8px;
+}
+.subtitle{
+font-size:13px;
+color:var(--muted);
+line-height:1.6;
+margin:0 0 18px;
+}
+input,select,textarea,button{
+font:inherit;
+width:100%;
+padding:13px 14px;
+border-radius:9px;
+margin:6px 0;
+}
+input,select,textarea{
+border:1px solid var(--border);
+background:#fff;
+color:var(--text);
+outline:none;
+}
+input:focus,select:focus,textarea:focus{
+border-color:var(--purple);
+box-shadow:0 0 0 3px rgba(87,37,140,.08);
+}
+button{
+border:0;
+background:var(--purple);
+color:white;
+font-weight:700;
+cursor:pointer;
+transition:.2s;
+}
+button:hover{background:var(--deep)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{
+background:var(--lavender);
+color:var(--deep);
+}
+button.secondary:hover{background:#e9ddf5}
+button.danger{background:#b83248}
+button.danger:hover{background:#92253a}
+button.small{
+width:auto;
+padding:9px 13px;
+font-size:12px;
+margin:4px 3px 0 0;
+}
 .hidden{display:none!important}
-.row{display:flex;gap:10px;flex-wrap:wrap}
+.row{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+align-items:center;
+}
 .row>*{flex:1;min-width:180px}
-.product{border:1px solid var(--border);padding:15px;border-radius:12px;margin:10px 0;display:flex;gap:15px;align-items:flex-start;flex-wrap:wrap}
-.product img{width:110px;height:110px;object-fit:cover;border-radius:10px;background:var(--light)}
+.top-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+}
+.top-row button{width:auto;min-width:100px}
+label{
+display:block;
+font-size:13px;
+font-weight:700;
+color:var(--deep);
+margin-top:13px;
+}
+small{
+color:var(--muted);
+font-size:12px;
+line-height:1.6;
+}
+#imagePreview{
+width:145px;
+height:145px;
+object-fit:cover;
+border-radius:12px;
+display:none;
+margin:12px 0;
+border:1px solid var(--border);
+}
+.product{
+border:1px solid var(--border);
+padding:15px;
+border-radius:12px;
+margin:12px 0;
+display:flex;
+gap:15px;
+align-items:flex-start;
+flex-wrap:wrap;
+background:#fff;
+}
+.product img{
+width:105px;
+height:105px;
+object-fit:cover;
+border-radius:9px;
+background:var(--lavender);
+}
 .productInfo{flex:1;min-width:180px}
-.product h3{margin:0 0 8px;color:var(--dark)}
-.unit-list{font-size:14px;line-height:1.8}
-#imagePreview{width:150px;height:150px;object-fit:cover;border-radius:12px;display:none;margin:10px 0}
-small{color:#777}
-@media(max-width:600px){.container{padding:12px}.panel{padding:15px}}
+.product h3{
+margin:0 0 7px;
+color:var(--deep);
+font-size:17px;
+}
+.productInfo p{
+font-size:13px;
+color:var(--muted);
+margin:5px 0 10px;
+}
+.unit-list{
+font-size:13px;
+line-height:1.9;
+border-top:1px solid var(--border);
+padding-top:7px;
+}
+.import-panel{
+background:linear-gradient(120deg,#f6effc,#fff);
+border:1px solid #e7d8f5;
+}
+.import-panel button{max-width:260px}
+.message{
+font-size:13px;
+line-height:1.6;
+margin:10px 0 0;
+}
+#loginPanel{
+max-width:440px;
+margin:55px auto;
+}
+#loginPanel h2{margin-bottom:20px}
+#inventory{margin-top:15px}
+.search-label{margin-top:0}
+@media(max-width:600px){
+.container{padding:13px}
+.panel{padding:17px}
+header{padding:22px 16px}
+header h1{font-size:24px}
+.product img{width:85px;height:85px}
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>Supermarket Admin</h1>
-<p>Inventory • Prices • Pictures</p>
+<div class="header-inner">
+<div>
+<h1>Mummy Zoe Super Store</h1>
+<p>ADMINISTRATION & INVENTORY MANAGEMENT</p>
+</div>
+</div>
 </header>
 
 <div class="container">
 
 <section id="loginPanel" class="panel">
-<h2>Admin Login</h2>
+<h2>Administrator Login</h2>
+<p class="subtitle">Sign in to manage your store inventory and prices.</p>
 <input id="email" type="email" placeholder="Admin email">
 <input id="password" type="password" placeholder="Password">
-<button id="loginBtn">Login</button>
-<p id="loginMessage"></p>
+<button id="loginBtn">Sign In</button>
+<p id="loginMessage" class="message"></p>
 </section>
 
 <div id="dashboard" class="hidden">
 
 <section class="panel">
-<div class="row">
+<div class="top-row">
 <div>
 <h2>Inventory Management</h2>
-<small>Add, update and manage products.</small>
+<p class="subtitle">Manage your products, pictures and prices from one place.</p>
 </div>
-<button id="logoutBtn" class="secondary" style="max-width:120px">Logout</button>
+<button id="logoutBtn" class="secondary">Logout</button>
 </div>
+</section>
+
+<section class="panel import-panel">
+<h2>Groceries Import</h2>
+<p class="subtitle">
+Import the supplied Mummy Zoe Super Store grocery list into your inventory.
+All products will be placed under the Groceries category.
+Products already in your inventory with matching names will be skipped.
+</p>
+<button id="importBtn">Import Grocery Products</button>
+<p id="importMessage" class="message"></p>
 </section>
 
 <section class="panel">
 <h2 id="formTitle">Add New Product</h2>
+<p class="subtitle">Add a product or update an existing item in your store.</p>
 
-<input id="productName" placeholder="Product name">
-<input id="productCategory" placeholder="Category (e.g. Groceries)">
+<label>Product name</label>
+<input id="productName" placeholder="Enter product name">
 
-<label>Product Picture (from gallery)</label>
+<label>Category</label>
+<input id="productCategory" placeholder="e.g. Groceries">
+
+<label>Product picture</label>
 <input id="productImage" type="file" accept="image/*">
 <img id="imagePreview" alt="Product preview">
 
 <label>Units and prices</label>
 <small>Enter one unit and its price per line. Format: Unit=Price</small>
-
 <textarea id="unitsInput" rows="5" placeholder="Piece=500&#10;Packet=1000&#10;Carton=12000"></textarea>
 
 <button id="saveProductBtn">Save Product</button>
 <button id="cancelEditBtn" class="secondary hidden">Cancel Edit</button>
-
-<p id="productMessage"></p>
+<p id="productMessage" class="message"></p>
 </section>
 
 <section class="panel">
 <h2>All Products</h2>
-<input id="search" placeholder="Search products...">
+<p class="subtitle">Search and manage products currently saved in your store.</p>
+<input id="search" class="search-label" placeholder="Search by product name or category...">
 <div id="inventory"></div>
 </section>
 
@@ -140,8 +329,6 @@ appId:"1:308286409073:web:fc6f62nd8abb14a774eced0"
 const CLOUDINARY_CLOUD_NAME="f5p91d74";
 const CLOUDINARY_UPLOAD_PRESET="supermarket_upload";
 
-/* INITIALISE FIREBASE */
-
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
@@ -180,7 +367,7 @@ alert("Loading failed: "+e.message);
 
 $("loginBtn").onclick=async()=>{
 
-message("loginMessage","Logging in...");
+message("loginMessage","Signing in...");
 
 const button=$("loginBtn");
 button.disabled=true;
@@ -324,6 +511,7 @@ return;
 }
 
 const button=$("saveProductBtn");
+const wasEditing=Boolean(editingId);
 button.disabled=true;
 button.textContent="Saving...";
 
@@ -362,7 +550,7 @@ message("productMessage","Saving failed: "+e.message);
 }finally{
 
 button.disabled=false;
-button.textContent=editingId?"Save Changes":"Save Product";
+button.textContent="Save Product";
 
 }
 
@@ -433,7 +621,7 @@ if(p.image){
 
 const img=document.createElement("img");
 img.src=p.image;
-img.alt=p.name;
+img.alt=p.name||"Product";
 img.loading="lazy";
 card.appendChild(img);
 
@@ -443,10 +631,10 @@ const info=document.createElement("div");
 info.className="productInfo";
 
 const title=document.createElement("h3");
-title.textContent=p.name;
+title.textContent=p.name||"Unnamed product";
 
 const category=document.createElement("p");
-category.textContent="Category: "+p.category;
+category.textContent="Category: "+(p.category||"General");
 
 const unitList=document.createElement("div");
 unitList.className="unit-list";
@@ -463,7 +651,7 @@ info.append(title,category,unitList);
 
 const updateBtn=document.createElement("button");
 updateBtn.className="small";
-updateBtn.textContent="Update";
+updateBtn.textContent="Edit Product";
 updateBtn.onclick=()=>editProduct(p);
 
 const deleteBtn=document.createElement("button");
@@ -492,7 +680,6 @@ selectedImageFile=null;
 $("productName").value=p.name||"";
 $("productCategory").value=p.category||"";
 $("unitsInput").value=unitsToText(p.units||[]);
-
 $("productImage").value="";
 
 const preview=$("imagePreview");
@@ -517,7 +704,7 @@ window.scrollTo({top:0,behavior:"smooth"});
 
 async function removeProduct(id){
 
-if(!confirm("Delete this product?"))return;
+if(!confirm("Are you sure you want to delete this product?"))return;
 
 try{
 
@@ -530,7 +717,205 @@ alert("Delete failed: "+e.message);
 
 }
 
+/* GROCERY PRODUCT LIST */
+
+const groceryProducts=[
+
+{name:"Super Pack",units:[["Carton",15500],["Piece",400]]},
+
+{name:"Indomitable Noodles Small",units:[["Carton",10500],["Chicken flavour",250],["Onion flavour",300]]},
+
+{name:"Golden Penny Noodles",units:[["Carton",9000],["Piece",200]]},
+
+{name:"Kings Vegetable Oil 5 Litres",units:[["5 Litres",19000]]},
+
+{name:"Golden Penny Soya Oil 4 Litres",units:[["4 Litres",15000]]},
+
+{name:"Sugar",units:[["Mudu",3000],["Cup",400],["Bag",78000]]},
+
+{name:"Beans",units:[["Mudu",1800],["Cup",200]]},
+
+{name:"Rice",units:[["Mudu",2500],["Bag",80000],["Cup",300]]},
+
+{name:"Drinking Garri",units:[["Mudu",800],["Cup",100]]},
+
+{name:"Eba Garri",units:[["Mudu",600],["Cup",100]]},
+
+{name:"Yellow Garri",units:[["Mudu",800],["Cup",100]]},
+
+{name:"Flour",units:[["Mudu",1600]]},
+
+{name:"Small Salt",units:[["Piece",200]]},
+
+{name:"Medium Salt",units:[["Piece",300]]},
+
+{name:"Big Salt",units:[["Piece",600]]},
+
+{name:"Lasor Spices",units:[["Roll",900],["Piece",100]]},
+
+{name:"Nutmeg Powder",units:[["Roll",1800],["Piece",200]]},
+
+{name:"Garlic Powder",units:[["Roll",1800]]},
+
+{name:"Vegetable Oil 75cl",units:[["Bottle",2400]]},
+
+{name:"Vegetable Oil 35cl",units:[["Bottle",1200]]},
+
+{name:"Vegetable Oil Cup",units:[["Cup",600]]},
+
+{name:"Palm Oil 75cl",units:[["Bottle",1600]]},
+
+{name:"Palm Oil 35cl",units:[["Bottle",800]]},
+
+{name:"Palm Oil Cup",units:[["Cup",400]]},
+
+{name:"Egg",units:[["Crate",6500],["Piece",250]]},
+
+{name:"Cubed Sugar",units:[["Pack",1700]]},
+
+{name:"Refill Peak Milk",units:[["Piece",4500]]},
+
+{name:"Refill Goldenmorn",units:[["Piece",4500]]},
+
+{name:"Refill Milo",units:[["Piece",3800]]},
+
+{name:"Refill Cowbell",units:[["Piece",3200]]},
+
+{name:"Refill Three Crown",units:[["Piece",3700]]},
+
+{name:"Refilled Mixi Milk",units:[["Piece",3200]]},
+
+{name:"Refill Custard",units:[["Piece",1500]]},
+
+{name:"Sachet Milo",units:[["Roll",1900],["Piece",200]]},
+
+{name:"Sachet Peak Milk",units:[["Roll",1900],["Piece",200]]},
+
+{name:"Sachet Cowbell Milk",units:[["Roll",1400],["Piece",150]]},
+
+{name:"Sachet Cowbell Chocolate",units:[["Roll",1400],["Piece",150]]},
+
+{name:"Kremela Milk",units:[["Roll",900],["Piece",100]]},
+
+{name:"Milky Creamer Small",units:[["Roll",900],["Piece",100]]},
+
+{name:"Three Crown Sachet",units:[["Roll",1400],["Piece",150]]},
+
+{name:"Peak Full-Cream Tin Milk",units:[["Piece",1200]]},
+
+{name:"Peak Filled Tin Milk",units:[["Piece",800]]},
+
+{name:"Three Crown Tin Milk",units:[["Piece",800]]},
+
+{name:"Cway Bottle Water",units:[["12 Pack",2300],["Piece",250]]},
+
+{name:"Cway Bottle Water 30 Pack",units:[["30 Pack",3200]]},
+
+{name:"Elim Bottle Water",units:[["30 Pack",3200]]},
+
+{name:"Eva Bottle Water Big",units:[["Piece",500]]},
+
+{name:"Eva Bottle Water Small",units:[["Piece",300]]},
+
+{name:"Semolina",units:[["Pack",14500]]},
+
+{name:"Semovita 1kg",units:[["Pack",1700],["Piece",1700]]},
+
+{name:"Semovita 10kg",units:[["Pack",15500],["Piece",3800]]},
+
+{name:"Gino Sachet Tomato",units:[["Roll",900],["Piece",200]]},
+
+{name:"Pepper and Onion Tomato Paste",units:[["Roll",900],["Piece",200]]},
+
+{name:"Gino Asun Tomato Paste",units:[["Roll",900],["Piece",200]]},
+
+{name:"Party Jollof Tomato Paste",units:[["Roll",1150],["Piece",250]]},
+
+{name:"Small Sonia Sachet Tomato Paste",units:[["Roll",900],["Piece",200]]},
+
+{name:"Medium Sonia Sachet Tomato Paste",units:[["Piece",700]]},
+
+{name:"Big Sonia Sachet Tomato Paste",units:[["Piece",1200]]},
+
+{name:"Small Tin Tomato Paste",units:[["Piece",750]]},
+
+{name:"Big Tin Tomato Paste",units:[["Piece",1300]]}
+
+];
+
+/* IMPORT GROCERY PRODUCTS */
+
+$("importBtn").onclick=async()=>{
+
+if(!confirm(
+"Import the grocery list into Mummy Zoe Super Store? Existing products with matching names will be skipped."
+))return;
+
+const button=$("importBtn");
+button.disabled=true;
+button.textContent="Importing...";
+
+let added=0;
+let skipped=0;
+
+try{
+
+const existingNames=new Set(
+products.map(p=>(p.name||"").trim().toLowerCase())
+);
+
+for(const item of groceryProducts){
+
+const key=item.name.trim().toLowerCase();
+
+if(existingNames.has(key)){
+skipped++;
+continue;
 }
+
+const units=item.units.map(([name,price])=>({
+name,
+price
+}));
+
+await addDoc(collection(db,"products"),{
+name:item.name,
+category:"Groceries",
+units,
+image:"",
+createdAt:Date.now(),
+updatedAt:Date.now()
+});
+
+existingNames.add(key);
+added++;
+
+}
+
+await loadProducts();
+
+message(
+"importMessage",
+"Import complete! "+added+" products added. "+skipped+" existing products skipped."
+);
+
+}catch(e){
+
+message(
+"importMessage",
+"Import stopped: "+e.message+". You can press Import again; already imported products will be skipped."
+);
+
+await loadProducts().catch(()=>{});
+
+}finally{
+
+button.disabled=false;
+button.textContent="Import Grocery Products";
+
+}
+
+};
 
 </script>
 </body>
