@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Supermarket Admin</title>
+
 <style>
 :root{
 --purple:#6d28d9;
@@ -24,6 +25,7 @@ h2{color:var(--dark);margin-top:0}
 input,select,textarea,button{font:inherit;padding:12px;border-radius:9px;border:1px solid var(--border);width:100%;margin:6px 0}
 button{background:var(--purple);color:white;border:none;font-weight:bold;cursor:pointer}
 button:hover{opacity:.9}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:var(--light);color:var(--dark)}
 button.danger{background:#dc2626}
 button.small{width:auto;padding:9px 14px;margin:3px}
@@ -40,6 +42,7 @@ small{color:#777}
 @media(max-width:600px){.container{padding:12px}.panel{padding:15px}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -81,10 +84,12 @@ small{color:#777}
 
 <label>Units and prices</label>
 <small>Enter one unit and its price per line. Format: Unit=Price</small>
+
 <textarea id="unitsInput" rows="5" placeholder="Piece=500&#10;Packet=1000&#10;Carton=12000"></textarea>
 
 <button id="saveProductBtn">Save Product</button>
 <button id="cancelEditBtn" class="secondary hidden">Cancel Edit</button>
+
 <p id="productMessage"></p>
 </section>
 
@@ -103,14 +108,17 @@ small{color:#777}
 <label>Base amount (₦)</label>
 <input id="withdrawBase" type="number" value="500">
 </div>
+
 <div>
 <label>Base charge (₦)</label>
 <input id="withdrawCharge" type="number" value="100">
 </div>
+
 <div>
 <label>Additional bracket (₦)</label>
 <input id="withdrawStep" type="number" value="500">
 </div>
+
 <div>
 <label>Additional charge (₦)</label>
 <input id="withdrawExtra" type="number" value="100">
@@ -118,6 +126,7 @@ small{color:#777}
 </div>
 
 <button id="saveWithdrawal">Save Withdrawal Settings</button>
+<p id="withdrawMessage"></p>
 </section>
 
 <section class="panel">
@@ -129,10 +138,12 @@ small{color:#777}
 <label>Minimum transfer (₦)</label>
 <input id="transferMin" type="number" value="1000">
 </div>
+
 <div>
 <label>Maximum amount (₦)</label>
 <input id="transferMax" type="number" value="5000">
 </div>
+
 <div>
 <label>Charge (₦)</label>
 <input id="transferCharge" type="number" value="100">
@@ -140,27 +151,41 @@ small{color:#777}
 </div>
 
 <button id="saveTransfer">Save Transfer Settings</button>
+<p id="transferMessage"></p>
 </section>
 
 </div>
 </div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
+getAuth,
+signInWithEmailAndPassword,
+signOut,
+onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-getFirestore,collection,addDoc,getDocs,doc,updateDoc,
-deleteDoc,setDoc,getDoc
+getFirestore,
+collection,
+addDoc,
+getDocs,
+doc,
+updateDoc,
+deleteDoc,
+setDoc,
+getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* FIREBASE CONFIGURATION */
+
 const firebaseConfig={
 apiKey:"AIzaSyB70VMlKNyybwacqwxRFaC7ePh_x789PNU",
-authDomain: "supermarket-system-fbae2.firebaseapp.com",
+authDomain:"supermarket-system-fbae2.firebaseapp.com",
 projectId:"supermarket-system-fbae2",
 storageBucket:"supermarket-system-fbae2.appspot.com",
 messagingSenderId:"YOUR_SENDER_ID",
@@ -168,8 +193,11 @@ appId:"1:308286409073:web:fc6f62nd8abb14a774eced0"
 };
 
 /* CLOUDINARY CONFIGURATION */
+
 const CLOUDINARY_CLOUD_NAME="f5p91d74";
 const CLOUDINARY_UPLOAD_PRESET="supermarket_upload";
+
+/* INITIALISE FIREBASE */
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -193,6 +221,7 @@ return "₦"+Number(value).toLocaleString("en-NG");
 /* AUTHENTICATION */
 
 onAuthStateChanged(auth,async user=>{
+
 $("loginPanel").classList.toggle("hidden",!!user);
 $("dashboard").classList.toggle("hidden",!user);
 
@@ -204,18 +233,36 @@ await loadSettings();
 alert("Loading failed: "+e.message);
 }
 }
+
 });
 
 $("loginBtn").onclick=async()=>{
+
 message("loginMessage","Logging in...");
+
+const button=$("loginBtn");
+button.disabled=true;
+
 try{
+
 await signInWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
+auth,
+$("email").value.trim(),
+$("password").value
 );
+
 message("loginMessage","");
+
 }catch(e){
+
 message("loginMessage","Login failed: "+e.message);
+
+}finally{
+
+button.disabled=false;
+
 }
+
 };
 
 $("logoutBtn").onclick=()=>signOut(auth);
@@ -223,11 +270,13 @@ $("logoutBtn").onclick=()=>signOut(auth);
 /* IMAGE PREVIEW */
 
 $("productImage").onchange=()=>{
+
 const file=$("productImage").files[0];
 if(!file)return;
 
 if(!file.type.startsWith("image/")){
 alert("Please select an image.");
+$("productImage").value="";
 return;
 }
 
@@ -242,17 +291,14 @@ selectedImageFile=file;
 const preview=$("imagePreview");
 preview.src=URL.createObjectURL(file);
 preview.style.display="block";
+
 };
 
 /* CLOUDINARY UPLOAD */
 
 async function uploadImage(file){
-if(!file)return existingImageUrl;
 
-if(CLOUDINARY_CLOUD_NAME==="YOUR_CLOUD_NAME" ||
-CLOUDINARY_UPLOAD_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET"){
-throw new Error("Cloudinary settings have not been added.");
-}
+if(!file)return existingImageUrl;
 
 const data=new FormData();
 data.append("file",file);
@@ -273,32 +319,41 @@ throw new Error(result.error?.message||"Image upload failed.");
 }
 
 return result.secure_url;
+
 }
 
 /* UNIT PARSER */
 
 function parseUnits(text){
+
 const lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
 const units=[];
 
 for(const line of lines){
+
 const parts=line.split("=");
 
-if(parts.length!==2)
+if(parts.length!==2){
 throw new Error("Use Unit=Price on each line.");
+}
 
 const name=parts[0].trim();
 const price=Number(parts[1].trim());
 
-if(!name||!Number.isFinite(price)||price<0)
+if(!name||!Number.isFinite(price)||price<0){
 throw new Error("Check the unit and price.");
-
-units.push({name,price});
 }
 
-if(!units.length)throw new Error("Add at least one unit.");
+units.push({name,price});
+
+}
+
+if(!units.length){
+throw new Error("Add at least one unit.");
+}
 
 return units;
+
 }
 
 function unitsToText(units){
@@ -308,6 +363,7 @@ return units.map(u=>u.name+"="+u.price).join("\n");
 /* SAVE PRODUCT */
 
 $("saveProductBtn").onclick=async()=>{
+
 const name=$("productName").value.trim();
 const category=$("productCategory").value.trim();
 
@@ -330,6 +386,7 @@ button.disabled=true;
 button.textContent="Saving...";
 
 try{
+
 const imageUrl=await uploadImage(selectedImageFile);
 
 const productData={
@@ -341,28 +398,38 @@ updatedAt:Date.now()
 };
 
 if(editingId){
+
 await updateDoc(doc(db,"products",editingId),productData);
 message("productMessage","Product updated successfully.");
+
 }else{
+
 productData.createdAt=Date.now();
 await addDoc(collection(db,"products"),productData);
 message("productMessage","Product added successfully.");
+
 }
 
 resetForm();
 await loadProducts();
 
 }catch(e){
+
 message("productMessage","Saving failed: "+e.message);
+
 }finally{
+
 button.disabled=false;
 button.textContent=editingId?"Save Changes":"Save Product";
+
 }
+
 };
 
 /* RESET FORM */
 
 function resetForm(){
+
 editingId=null;
 selectedImageFile=null;
 existingImageUrl="";
@@ -377,6 +444,7 @@ $("imagePreview").style.display="none";
 $("formTitle").textContent="Add New Product";
 $("saveProductBtn").textContent="Save Product";
 $("cancelEditBtn").classList.add("hidden");
+
 }
 
 $("cancelEditBtn").onclick=resetForm;
@@ -384,6 +452,7 @@ $("cancelEditBtn").onclick=resetForm;
 /* LOAD PRODUCTS */
 
 async function loadProducts(){
+
 const snapshot=await getDocs(collection(db,"products"));
 
 products=snapshot.docs.map(d=>({
@@ -391,13 +460,16 @@ id:d.id,...d.data()
 }));
 
 renderProducts();
+
 }
 
 /* INVENTORY DISPLAY */
 
 function renderProducts(){
+
 const term=$("search").value.toLowerCase().trim();
 const list=$("inventory");
+
 list.replaceChildren();
 
 const filtered=products.filter(p=>
@@ -411,15 +483,18 @@ return;
 }
 
 filtered.forEach(p=>{
+
 const card=document.createElement("div");
 card.className="product";
 
 if(p.image){
+
 const img=document.createElement("img");
 img.src=p.image;
 img.alt=p.name;
 img.loading="lazy";
 card.appendChild(img);
+
 }
 
 const info=document.createElement("div");
@@ -435,9 +510,11 @@ const unitList=document.createElement("div");
 unitList.className="unit-list";
 
 (p.units||[]).forEach(u=>{
+
 const line=document.createElement("div");
 line.textContent=u.name+" — "+money(u.price);
 unitList.appendChild(line);
+
 });
 
 info.append(title,category,unitList);
@@ -455,7 +532,9 @@ deleteBtn.onclick=()=>removeProduct(p.id);
 info.append(updateBtn,deleteBtn);
 card.appendChild(info);
 list.appendChild(card);
+
 });
+
 }
 
 $("search").oninput=renderProducts;
@@ -463,13 +542,14 @@ $("search").oninput=renderProducts;
 /* UPDATE PRODUCT */
 
 function editProduct(p){
+
 editingId=p.id;
 existingImageUrl=p.image||"";
 selectedImageFile=null;
 
 $("productName").value=p.name||"";
 $("productCategory").value=p.category||"";
-$("unitsInput").value=unitsToText(p.units||"");
+$("unitsInput").value=unitsToText(p.units||[]);
 
 $("productImage").value="";
 
@@ -488,673 +568,131 @@ $("saveProductBtn").textContent="Save Changes";
 $("cancelEditBtn").classList.remove("hidden");
 
 window.scrollTo({top:0,behavior:"smooth"});
+
 }
 
-/* DELETE */
+/* DELETE PRODUCT */
 
 async function removeProduct(id){
+
 if(!confirm("Delete this product?"))return;
 
 try{
+
 await deleteDoc(doc(db,"products",id));
 await loadProducts();
+
 }catch(e){
+
 alert("Delete failed: "+e.message);
+
 }
+
 }
 
 /* WITHDRAWAL SETTINGS */
 
 $("saveWithdrawal").onclick=async()=>{
+
 const base=Number($("withdrawBase").value);
 const charge=Number($("withdrawCharge").value);
 const step=Number($("withdrawStep").value);
 const extra=Number($("withdrawExtra").value);
 
 if(base<=0||charge<0||step<=0||extra<0){
-alert("Enter valid withdrawal settings.");
+message("withdrawMessage","Enter valid withdrawal settings.");
 return;
 }
 
 try{
+
 await setDoc(doc(db,"settings","withdrawal"),{
-base,charge,step,extra
+base,
+charge,
+step,
+extra
 });
-alert("Withdrawal settings saved.");
+
+message("withdrawMessage","Withdrawal settings saved successfully.");
+
 }catch(e){
-alert("Failed: "+e.message);
+
+message("withdrawMessage","Failed: "+e.message);
+
 }
+
 };
 
 /* TRANSFER SETTINGS */
 
 $("saveTransfer").onclick=async()=>{
+
 const minimum=Number($("transferMin").value);
 const maximum=Number($("transferMax").value);
 const charge=Number($("transferCharge").value);
 
 if(minimum<=0||maximum<minimum||charge<0){
-alert("Enter valid transfer settings.");
+message("transferMessage","Enter valid transfer settings.");
 return;
 }
 
 try{
+
 await setDoc(doc(db,"settings","transfer"),{
-minimum,maximum,charge
+minimum,
+maximum,
+charge
 });
-alert("Transfer settings saved.");
+
+message("transferMessage","Transfer settings saved successfully.");
+
 }catch(e){
-alert("Failed: "+e.message);
+
+message("transferMessage","Failed: "+e.message);
+
 }
+
 };
 
 /* LOAD SETTINGS */
 
 async function loadSettings(){
+
 try{
+
 const w=await getDoc(doc(db,"settings","withdrawal"));
 
 if(w.exists()){
+
 const d=w.data();
+
 $("withdrawBase").value=d.base??500;
 $("withdrawCharge").value=d.charge??100;
 $("withdrawStep").value=d.step??500;
 $("withdrawExtra").value=d.extra??100;
+
 }
 
 const t=await getDoc(doc(db,"settings","transfer"));
 
 if(t.exists()){
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Supermarket Admin</title>
-<style>
-:root{
---purple:#6d28d9;
---light:#f3e8ff;
---dark:#32105f;
---bg:#f8f7fc;
---border:#e5ddf1;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#252039}
-header{background:var(--purple);color:white;padding:22px}
-header h1{margin:0;font-size:24px}
-header p{margin:7px 0 0}
-.container{max-width:1100px;margin:auto;padding:20px}
-.panel{background:white;border-radius:14px;padding:20px;margin-bottom:20px;border:1px solid var(--border);box-shadow:0 3px 12px rgba(50,16,95,.04)}
-h2{color:var(--dark);margin-top:0}
-input,select,textarea,button{font:inherit;padding:12px;border-radius:9px;border:1px solid var(--border);width:100%;margin:6px 0}
-button{background:var(--purple);color:white;border:none;font-weight:bold;cursor:pointer}
-button:hover{opacity:.9}
-button.secondary{background:var(--light);color:var(--dark)}
-button.danger{background:#dc2626}
-button.small{width:auto;padding:9px 14px;margin:3px}
-.hidden{display:none!important}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1;min-width:180px}
-.product{border:1px solid var(--border);padding:15px;border-radius:12px;margin:10px 0;display:flex;gap:15px;align-items:flex-start;flex-wrap:wrap}
-.product img{width:110px;height:110px;object-fit:cover;border-radius:10px;background:var(--light)}
-.productInfo{flex:1;min-width:180px}
-.product h3{margin:0 0 8px;color:var(--dark)}
-.unit-list{font-size:14px;line-height:1.8}
-#imagePreview{width:150px;height:150px;object-fit:cover;border-radius:12px;display:none;margin:10px 0}
-small{color:#777}
-@media(max-width:600px){.container{padding:12px}.panel{padding:15px}}
-</style>
-</head>
-<body>
 
-<header>
-<h1>Supermarket Admin</h1>
-<p>Inventory • Prices • Pictures • POS Charges</p>
-</header>
-
-<div class="container">
-
-<section id="loginPanel" class="panel">
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin email">
-<input id="password" type="password" placeholder="Password">
-<button id="loginBtn">Login</button>
-<p id="loginMessage"></p>
-</section>
-
-<div id="dashboard" class="hidden">
-
-<section class="panel">
-<div class="row">
-<div>
-<h2>Inventory Management</h2>
-<small>Add, update and manage products.</small>
-</div>
-<button id="logoutBtn" class="secondary" style="max-width:120px">Logout</button>
-</div>
-</section>
-
-<section class="panel">
-<h2 id="formTitle">Add New Product</h2>
-
-<input id="productName" placeholder="Product name">
-<input id="productCategory" placeholder="Category (e.g. Groceries)">
-
-<label>Product Picture (from gallery)</label>
-<input id="productImage" type="file" accept="image/*">
-<img id="imagePreview" alt="Product preview">
-
-<label>Units and prices</label>
-<small>Enter one unit and its price per line. Format: Unit=Price</small>
-<textarea id="unitsInput" rows="5" placeholder="Piece=500&#10;Packet=1000&#10;Carton=12000"></textarea>
-
-<button id="saveProductBtn">Save Product</button>
-<button id="cancelEditBtn" class="secondary hidden">Cancel Edit</button>
-<p id="productMessage"></p>
-</section>
-
-<section class="panel">
-<h2>All Products</h2>
-<input id="search" placeholder="Search products...">
-<div id="inventory"></div>
-</section>
-
-<section class="panel">
-<h2>Withdrawal Charges</h2>
-<p>₦500 withdrawal = ₦100 charge. ₦1,000–₦5,000 = ₦100 charge. Above ₦5,000, add ₦100 for each additional ₦500 bracket.</p>
-
-<div class="row">
-<div>
-<label>Base amount (₦)</label>
-<input id="withdrawBase" type="number" value="500">
-</div>
-<div>
-<label>Base charge (₦)</label>
-<input id="withdrawCharge" type="number" value="100">
-</div>
-<div>
-<label>Additional bracket (₦)</label>
-<input id="withdrawStep" type="number" value="500">
-</div>
-<div>
-<label>Additional charge (₦)</label>
-<input id="withdrawExtra" type="number" value="100">
-</div>
-</div>
-
-<button id="saveWithdrawal">Save Withdrawal Settings</button>
-</section>
-
-<section class="panel">
-<h2>Transfer Charges</h2>
-<p>₦1,000–₦5,000 transfer = ₦100 charge.</p>
-
-<div class="row">
-<div>
-<label>Minimum transfer (₦)</label>
-<input id="transferMin" type="number" value="1000">
-</div>
-<div>
-<label>Maximum amount (₦)</label>
-<input id="transferMax" type="number" value="5000">
-</div>
-<div>
-<label>Charge (₦)</label>
-<input id="transferCharge" type="number" value="100">
-</div>
-</div>
-
-<button id="saveTransfer">Save Transfer Settings</button>
-</section>
-
-</div>
-</div>
-
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-getFirestore,collection,addDoc,getDocs,doc,updateDoc,
-deleteDoc,setDoc,getDoc
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* FIREBASE CONFIGURATION */
-const firebaseConfig={
-apiKey:"AIzaSyB70VMlKNyybwacqwxRFaC7ePh_x789PNU",
-authDomain: "supermarket-system-fbae2.firebaseapp.com",
-projectId:"supermarket-system-fbae2",
-storageBucket:"supermarket-system-fbae2.appspot.com",
-messagingSenderId:"YOUR_SENDER_ID",
-appId:"1:308286409073:web:fc6f62nd8abb14a774eced0"
-};
-
-/* CLOUDINARY CONFIGURATION */
-const CLOUDINARY_CLOUD_NAME="f5p91d74";
-const CLOUDINARY_UPLOAD_PRESET="supermarket_upload";
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-
-const $=id=>document.getElementById(id);
-
-let products=[];
-let editingId=null;
-let selectedImageFile=null;
-let existingImageUrl="";
-
-function message(id,text){
-$(id).textContent=text;
-}
-
-function money(value){
-return "₦"+Number(value).toLocaleString("en-NG");
-}
-
-/* AUTHENTICATION */
-
-onAuthStateChanged(auth,async user=>{
-$("loginPanel").classList.toggle("hidden",!!user);
-$("dashboard").classList.toggle("hidden",!user);
-
-if(user){
-try{
-await loadProducts();
-await loadSettings();
-}catch(e){
-alert("Loading failed: "+e.message);
-}
-}
-});
-
-$("loginBtn").onclick=async()=>{
-message("loginMessage","Logging in...");
-try{
-await signInWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
-message("loginMessage","");
-}catch(e){
-message("loginMessage","Login failed: "+e.message);
-}
-};
-
-$("logoutBtn").onclick=()=>signOut(auth);
-
-/* IMAGE PREVIEW */
-
-$("productImage").onchange=()=>{
-const file=$("productImage").files[0];
-if(!file)return;
-
-if(!file.type.startsWith("image/")){
-alert("Please select an image.");
-return;
-}
-
-if(file.size>5*1024*1024){
-alert("Image must be 5MB or smaller.");
-$("productImage").value="";
-return;
-}
-
-selectedImageFile=file;
-
-const preview=$("imagePreview");
-preview.src=URL.createObjectURL(file);
-preview.style.display="block";
-};
-
-/* CLOUDINARY UPLOAD */
-
-async function uploadImage(file){
-if(!file)return existingImageUrl;
-
-if(CLOUDINARY_CLOUD_NAME==="YOUR_CLOUD_NAME" ||
-CLOUDINARY_UPLOAD_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET"){
-throw new Error("Cloudinary settings have not been added.");
-}
-
-const data=new FormData();
-data.append("file",file);
-data.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
-
-const response=await fetch(
-"https://api.cloudinary.com/v1_1/"+CLOUDINARY_CLOUD_NAME+"/image/upload",
-{
-method:"POST",
-body:data
-}
-);
-
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.error?.message||"Image upload failed.");
-}
-
-return result.secure_url;
-}
-
-/* UNIT PARSER */
-
-function parseUnits(text){
-const lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
-const units=[];
-
-for(const line of lines){
-const parts=line.split("=");
-
-if(parts.length!==2)
-throw new Error("Use Unit=Price on each line.");
-
-const name=parts[0].trim();
-const price=Number(parts[1].trim());
-
-if(!name||!Number.isFinite(price)||price<0)
-throw new Error("Check the unit and price.");
-
-units.push({name,price});
-}
-
-if(!units.length)throw new Error("Add at least one unit.");
-
-return units;
-}
-
-function unitsToText(units){
-return units.map(u=>u.name+"="+u.price).join("\n");
-}
-
-/* SAVE PRODUCT */
-
-$("saveProductBtn").onclick=async()=>{
-const name=$("productName").value.trim();
-const category=$("productCategory").value.trim();
-
-if(!name||!category){
-message("productMessage","Enter product name and category.");
-return;
-}
-
-let units;
-
-try{
-units=parseUnits($("unitsInput").value);
-}catch(e){
-message("productMessage",e.message);
-return;
-}
-
-const button=$("saveProductBtn");
-button.disabled=true;
-button.textContent="Saving...";
-
-try{
-const imageUrl=await uploadImage(selectedImageFile);
-
-const productData={
-name,
-category,
-units,
-image:imageUrl||"",
-updatedAt:Date.now()
-};
-
-if(editingId){
-await updateDoc(doc(db,"products",editingId),productData);
-message("productMessage","Product updated successfully.");
-}else{
-productData.createdAt=Date.now();
-await addDoc(collection(db,"products"),productData);
-message("productMessage","Product added successfully.");
-}
-
-resetForm();
-await loadProducts();
-
-}catch(e){
-message("productMessage","Saving failed: "+e.message);
-}finally{
-button.disabled=false;
-button.textContent=editingId?"Save Changes":"Save Product";
-}
-};
-
-/* RESET FORM */
-
-function resetForm(){
-editingId=null;
-selectedImageFile=null;
-existingImageUrl="";
-
-$("productName").value="";
-$("productCategory").value="";
-$("unitsInput").value="";
-$("productImage").value="";
-$("imagePreview").src="";
-$("imagePreview").style.display="none";
-
-$("formTitle").textContent="Add New Product";
-$("saveProductBtn").textContent="Save Product";
-$("cancelEditBtn").classList.add("hidden");
-}
-
-$("cancelEditBtn").onclick=resetForm;
-
-/* LOAD PRODUCTS */
-
-async function loadProducts(){
-const snapshot=await getDocs(collection(db,"products"));
-
-products=snapshot.docs.map(d=>({
-id:d.id,...d.data()
-}));
-
-renderProducts();
-}
-
-/* INVENTORY DISPLAY */
-
-function renderProducts(){
-const term=$("search").value.toLowerCase().trim();
-const list=$("inventory");
-list.replaceChildren();
-
-const filtered=products.filter(p=>
-(p.name||"").toLowerCase().includes(term)||
-(p.category||"").toLowerCase().includes(term)
-);
-
-if(!filtered.length){
-list.textContent="No products found.";
-return;
-}
-
-filtered.forEach(p=>{
-const card=document.createElement("div");
-card.className="product";
-
-if(p.image){
-const img=document.createElement("img");
-img.src=p.image;
-img.alt=p.name;
-img.loading="lazy";
-card.appendChild(img);
-}
-
-const info=document.createElement("div");
-info.className="productInfo";
-
-const title=document.createElement("h3");
-title.textContent=p.name;
-
-const category=document.createElement("p");
-category.textContent="Category: "+p.category;
-
-const unitList=document.createElement("div");
-unitList.className="unit-list";
-
-(p.units||[]).forEach(u=>{
-const line=document.createElement("div");
-line.textContent=u.name+" — "+money(u.price);
-unitList.appendChild(line);
-});
-
-info.append(title,category,unitList);
-
-const updateBtn=document.createElement("button");
-updateBtn.className="small";
-updateBtn.textContent="Update";
-updateBtn.onclick=()=>editProduct(p);
-
-const deleteBtn=document.createElement("button");
-deleteBtn.className="small danger";
-deleteBtn.textContent="Delete";
-deleteBtn.onclick=()=>removeProduct(p.id);
-
-info.append(updateBtn,deleteBtn);
-card.appendChild(info);
-list.appendChild(card);
-});
-}
-
-$("search").oninput=renderProducts;
-
-/* UPDATE PRODUCT */
-
-function editProduct(p){
-editingId=p.id;
-existingImageUrl=p.image||"";
-selectedImageFile=null;
-
-$("productName").value=p.name||"";
-$("productCategory").value=p.category||"";
-$("unitsInput").value=unitsToText(p.units||"");
-
-$("productImage").value="";
-
-const preview=$("imagePreview");
-
-if(p.image){
-preview.src=p.image;
-preview.style.display="block";
-}else{
-preview.src="";
-preview.style.display="none";
-}
-
-$("formTitle").textContent="Update Product";
-$("saveProductBtn").textContent="Save Changes";
-$("cancelEditBtn").classList.remove("hidden");
-
-window.scrollTo({top:0,behavior:"smooth"});
-}
-
-/* DELETE */
-
-async function removeProduct(id){
-if(!confirm("Delete this product?"))return;
-
-try{
-await deleteDoc(doc(db,"products",id));
-await loadProducts();
-}catch(e){
-alert("Delete failed: "+e.message);
-}
-}
-
-/* WITHDRAWAL SETTINGS */
-
-$("saveWithdrawal").onclick=async()=>{
-const base=Number($("withdrawBase").value);
-const charge=Number($("withdrawCharge").value);
-const step=Number($("withdrawStep").value);
-const extra=Number($("withdrawExtra").value);
-
-if(base<=0||charge<0||step<=0||extra<0){
-alert("Enter valid withdrawal settings.");
-return;
-}
-
-try{
-await setDoc(doc(db,"settings","withdrawal"),{
-base,charge,step,extra
-});
-alert("Withdrawal settings saved.");
-}catch(e){
-alert("Failed: "+e.message);
-}
-};
-
-/* TRANSFER SETTINGS */
-
-$("saveTransfer").onclick=async()=>{
-const minimum=Number($("transferMin").value);
-const maximum=Number($("transferMax").value);
-const charge=Number($("transferCharge").value);
-
-if(minimum<=0||maximum<minimum||charge<0){
-alert("Enter valid transfer settings.");
-return;
-}
-
-try{
-await setDoc(doc(db,"settings","transfer"),{
-minimum,maximum,charge
-});
-alert("Transfer settings saved.");
-}catch(e){
-alert("Failed: "+e.message);
-}
-};
-
-/* LOAD SETTINGS */
-
-async function loadSettings(){
-try{
-const w=await getDoc(doc(db,"settings","withdrawal"));
-
-if(w.exists()){
-const d=w.data();
-$("withdrawBase").value=d.base??500;
-$("withdrawCharge").value=d.charge??100;
-$("withdrawStep").value=d.step??500;
-$("withdrawExtra").value=d.extra??100;
-}
-
-const t=await getDoc(doc(db,"settings","transfer"));
-
-if(t.exists()){
 const d=t.data();
+
 $("transferMin").value=d.minimum??1000;
 $("transferMax").value=d.maximum??5000;
 $("transferCharge").value=d.charge??100;
+
 }
+
 }catch(e){
+
 console.log("Settings load:",e.message);
+
 }
+
 }
+
 </script>
 </body>
 </html>
-
-
-const d=t.data();
-$("transferMin").value=d.minimum??1000;
-$("transferMax").value=d.maximum??5000;
-$("transferCharge").value=d.charge??100;
-}
-}catch(e){
-console.log("Settings load:",e.message);
-}
-}
-</script>
-</body>
-</html>
-
