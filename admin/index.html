@@ -6,7 +6,7 @@
 <title>Mummy Zoe Super Store | Admin</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -190,7 +190,7 @@ padding-top:7px;
 background:linear-gradient(120deg,#f6effc,#fff);
 border:1px solid #e7d8f5;
 }
-.import-panel button{max-width:260px}
+.import-panel button{max-width:280px}
 .message{
 font-size:13px;
 line-height:1.6;
@@ -203,6 +203,32 @@ margin:55px auto;
 #loginPanel h2{margin-bottom:20px}
 #inventory{margin-top:15px}
 .search-label{margin-top:0}
+.stats{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-top:15px;
+}
+.stat{
+background:var(--lavender);
+border-radius:10px;
+padding:15px;
+}
+.stat strong{
+display:block;
+font-size:25px;
+color:var(--deep);
+}
+.stat span{
+font-size:12px;
+color:var(--muted);
+}
+.image-actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+}
+.image-actions button{width:auto}
 @media(max-width:600px){
 .container{padding:13px}
 .panel{padding:17px}
@@ -245,14 +271,24 @@ header h1{font-size:24px}
 </div>
 <button id="logoutBtn" class="secondary">Logout</button>
 </div>
+
+<div class="stats">
+<div class="stat">
+<strong id="totalProducts">0</strong>
+<span>Total products</span>
+</div>
+<div class="stat">
+<strong id="totalCategories">0</strong>
+<span>Categories</span>
+</div>
+</div>
 </section>
 
 <section class="panel import-panel">
 <h2>Groceries Import</h2>
 <p class="subtitle">
-Import the supplied Mummy Zoe Super Store grocery list into your inventory.
-All products will be placed under the Groceries category.
-Products already in your inventory with matching names will be skipped.
+Import the complete 60-product Mummy Zoe Super Store grocery list.
+All products will be placed under Groceries. Existing matching names will be skipped.
 </p>
 <button id="importBtn">Import Grocery Products</button>
 <p id="importMessage" class="message"></p>
@@ -270,7 +306,13 @@ Products already in your inventory with matching names will be skipped.
 
 <label>Product picture</label>
 <input id="productImage" type="file" accept="image/*">
+<small>Choose a picture from your phone. Maximum size: 5MB.</small>
+
 <img id="imagePreview" alt="Product preview">
+
+<div class="image-actions">
+<button type="button" id="removeImageBtn" class="secondary hidden">Remove Picture</button>
+</div>
 
 <label>Units and prices</label>
 <small>Enter one unit and its price per line. Format: Unit=Price</small>
@@ -339,6 +381,7 @@ let products=[];
 let editingId=null;
 let selectedImageFile=null;
 let existingImageUrl="";
+let removeExistingImage=false;
 
 function message(id,text){
 $(id).textContent=text;
@@ -416,10 +459,28 @@ return;
 }
 
 selectedImageFile=file;
+removeExistingImage=false;
 
 const preview=$("imagePreview");
 preview.src=URL.createObjectURL(file);
 preview.style.display="block";
+$("removeImageBtn").classList.remove("hidden");
+
+};
+
+/* REMOVE PICTURE */
+
+$("removeImageBtn").onclick=()=>{
+
+if(editingId){
+removeExistingImage=true;
+}
+
+selectedImageFile=null;
+$("productImage").value="";
+$("imagePreview").src="";
+$("imagePreview").style.display="none";
+$("removeImageBtn").classList.add("hidden");
 
 };
 
@@ -427,7 +488,9 @@ preview.style.display="block";
 
 async function uploadImage(file){
 
-if(!file)return existingImageUrl;
+if(!file){
+return removeExistingImage?"":existingImageUrl;
+}
 
 const data=new FormData();
 data.append("file",file);
@@ -469,8 +532,8 @@ throw new Error("Use Unit=Price on each line.");
 const name=parts[0].trim();
 const price=Number(parts[1].trim());
 
-if(!name||!Number.isFinite(price)||price<0){
-throw new Error("Check the unit and price.");
+if(!name||!Number.isFinite(price)||price<=0){
+throw new Error("Check the unit and price. Prices must be greater than zero.");
 }
 
 units.push({name,price});
@@ -478,7 +541,7 @@ units.push({name,price});
 }
 
 if(!units.length){
-throw new Error("Add at least one unit.");
+throw new Error("Add at least one unit and price.");
 }
 
 return units;
@@ -489,7 +552,32 @@ function unitsToText(units){
 return units.map(u=>u.name+"="+u.price).join("\n");
 }
 
-/* SAVE PRODUCT */
+/* RESET FORM */
+
+function resetForm(){
+
+editingId=null;
+selectedImageFile=null;
+existingImageUrl="";
+removeExistingImage=false;
+
+$("productName").value="";
+$("productCategory").value="";
+$("unitsInput").value="";
+$("productImage").value="";
+$("imagePreview").src="";
+$("imagePreview").style.display="none";
+$("removeImageBtn").classList.add("hidden");
+
+$("formTitle").textContent="Add New Product";
+$("saveProductBtn").textContent="Save Product";
+$("cancelEditBtn").classList.add("hidden");
+
+}
+
+$("cancelEditBtn").onclick=resetForm;
+
+/* SAVE OR UPDATE PRODUCT */
 
 $("saveProductBtn").onclick=async()=>{
 
@@ -511,7 +599,6 @@ return;
 }
 
 const button=$("saveProductBtn");
-const wasEditing=Boolean(editingId);
 button.disabled=true;
 button.textContent="Saving...";
 
@@ -523,7 +610,7 @@ const productData={
 name,
 category,
 units,
-image:imageUrl||"",
+image:imageUrl,
 updatedAt:Date.now()
 };
 
@@ -550,34 +637,11 @@ message("productMessage","Saving failed: "+e.message);
 }finally{
 
 button.disabled=false;
-button.textContent="Save Product";
+button.textContent=editingId?"Save Changes":"Save Product";
 
 }
 
 };
-
-/* RESET FORM */
-
-function resetForm(){
-
-editingId=null;
-selectedImageFile=null;
-existingImageUrl="";
-
-$("productName").value="";
-$("productCategory").value="";
-$("unitsInput").value="";
-$("productImage").value="";
-$("imagePreview").src="";
-$("imagePreview").style.display="none";
-
-$("formTitle").textContent="Add New Product";
-$("saveProductBtn").textContent="Save Product";
-$("cancelEditBtn").classList.add("hidden");
-
-}
-
-$("cancelEditBtn").onclick=resetForm;
 
 /* LOAD PRODUCTS */
 
@@ -590,6 +654,21 @@ id:d.id,...d.data()
 }));
 
 renderProducts();
+updateStats();
+
+}
+
+/* INVENTORY STATISTICS */
+
+function updateStats(){
+
+$("totalProducts").textContent=products.length;
+
+const categories=new Set(
+products.map(p=>p.category).filter(Boolean)
+);
+
+$("totalCategories").textContent=categories.size;
 
 }
 
@@ -617,15 +696,16 @@ filtered.forEach(p=>{
 const card=document.createElement("div");
 card.className="product";
 
-if(p.image){
-
 const img=document.createElement("img");
-img.src=p.image;
 img.alt=p.name||"Product";
-img.loading="lazy";
-card.appendChild(img);
 
+if(p.image){
+img.src=p.image;
+}else{
+img.style.display="none";
 }
+
+card.appendChild(img);
 
 const info=document.createElement("div");
 info.className="productInfo";
@@ -669,13 +749,14 @@ list.appendChild(card);
 
 $("search").oninput=renderProducts;
 
-/* UPDATE PRODUCT */
+/* EDIT PRODUCT */
 
 function editProduct(p){
 
 editingId=p.id;
 existingImageUrl=p.image||"";
 selectedImageFile=null;
+removeExistingImage=false;
 
 $("productName").value=p.name||"";
 $("productCategory").value=p.category||"";
@@ -687,9 +768,11 @@ const preview=$("imagePreview");
 if(p.image){
 preview.src=p.image;
 preview.style.display="block";
+$("removeImageBtn").classList.remove("hidden");
 }else{
 preview.src="";
 preview.style.display="none";
+$("removeImageBtn").classList.add("hidden");
 }
 
 $("formTitle").textContent="Update Product";
@@ -711,134 +794,79 @@ try{
 await deleteDoc(doc(db,"products",id));
 await loadProducts();
 
+message("productMessage","Product deleted successfully.");
+
 }catch(e){
 
 alert("Delete failed: "+e.message);
 
 }
 
-/* GROCERY PRODUCT LIST */
+}
+
+/* COMPLETE GROCERY PRODUCT LIST */
 
 const groceryProducts=[
 
 {name:"Super Pack",units:[["Carton",15500],["Piece",400]]},
-
 {name:"Indomitable Noodles Small",units:[["Carton",10500],["Chicken flavour",250],["Onion flavour",300]]},
-
 {name:"Golden Penny Noodles",units:[["Carton",9000],["Piece",200]]},
-
-{name:"Kings Vegetable Oil 5 Litres",units:[["5 Litres",19000]]},
-
+{name:"Kings 5 Litres",units:[["5 Litres",19000]]},
 {name:"Golden Penny Soya Oil 4 Litres",units:[["4 Litres",15000]]},
-
 {name:"Sugar",units:[["Mudu",3000],["Cup",400],["Bag",78000]]},
-
 {name:"Beans",units:[["Mudu",1800],["Cup",200]]},
-
 {name:"Rice",units:[["Mudu",2500],["Bag",80000],["Cup",300]]},
-
 {name:"Drinking Garri",units:[["Mudu",800],["Cup",100]]},
-
 {name:"Eba Garri",units:[["Mudu",600],["Cup",100]]},
-
 {name:"Yellow Garri",units:[["Mudu",800],["Cup",100]]},
-
 {name:"Flour",units:[["Mudu",1600]]},
-
 {name:"Small Salt",units:[["Piece",200]]},
-
 {name:"Medium Salt",units:[["Piece",300]]},
-
 {name:"Big Salt",units:[["Piece",600]]},
-
 {name:"Lasor Spices",units:[["Roll",900],["Piece",100]]},
-
 {name:"Nutmeg Powder",units:[["Roll",1800],["Piece",200]]},
-
 {name:"Garlic Powder",units:[["Roll",1800]]},
-
 {name:"Vegetable Oil 75cl",units:[["Bottle",2400]]},
-
 {name:"Vegetable Oil 35cl",units:[["Bottle",1200]]},
-
 {name:"Vegetable Oil Cup",units:[["Cup",600]]},
-
 {name:"Palm Oil 75cl",units:[["Bottle",1600]]},
-
 {name:"Palm Oil 35cl",units:[["Bottle",800]]},
-
 {name:"Palm Oil Cup",units:[["Cup",400]]},
-
 {name:"Egg",units:[["Crate",6500],["Piece",250]]},
-
 {name:"Cubed Sugar",units:[["Pack",1700]]},
-
 {name:"Refill Peak Milk",units:[["Piece",4500]]},
-
 {name:"Refill Goldenmorn",units:[["Piece",4500]]},
-
 {name:"Refill Milo",units:[["Piece",3800]]},
-
 {name:"Refill Cowbell",units:[["Piece",3200]]},
-
 {name:"Refill Three Crown",units:[["Piece",3700]]},
-
 {name:"Refilled Mixi Milk",units:[["Piece",3200]]},
-
 {name:"Refill Custard",units:[["Piece",1500]]},
-
 {name:"Sachet Milo",units:[["Roll",1900],["Piece",200]]},
-
 {name:"Sachet Peak Milk",units:[["Roll",1900],["Piece",200]]},
-
 {name:"Sachet Cowbell Milk",units:[["Roll",1400],["Piece",150]]},
-
 {name:"Sachet Cowbell Chocolate",units:[["Roll",1400],["Piece",150]]},
-
 {name:"Kremela Milk",units:[["Roll",900],["Piece",100]]},
-
 {name:"Milky Creamer Small",units:[["Roll",900],["Piece",100]]},
-
 {name:"Three Crown Sachet",units:[["Roll",1400],["Piece",150]]},
-
 {name:"Peak Full-Cream Tin Milk",units:[["Piece",1200]]},
-
 {name:"Peak Filled Tin Milk",units:[["Piece",800]]},
-
 {name:"Three Crown Tin Milk",units:[["Piece",800]]},
-
 {name:"Cway Bottle Water",units:[["12 Pack",2300],["Piece",250]]},
-
 {name:"Cway Bottle Water 30 Pack",units:[["30 Pack",3200]]},
-
 {name:"Elim Bottle Water",units:[["30 Pack",3200]]},
-
 {name:"Eva Bottle Water Big",units:[["Piece",500]]},
-
 {name:"Eva Bottle Water Small",units:[["Piece",300]]},
-
 {name:"Semolina",units:[["Pack",14500]]},
-
 {name:"Semovita 1kg",units:[["Pack",1700],["Piece",1700]]},
-
 {name:"Semovita 10kg",units:[["Pack",15500],["Piece",3800]]},
-
 {name:"Gino Sachet Tomato",units:[["Roll",900],["Piece",200]]},
-
 {name:"Pepper and Onion Tomato Paste",units:[["Roll",900],["Piece",200]]},
-
 {name:"Gino Asun Tomato Paste",units:[["Roll",900],["Piece",200]]},
-
 {name:"Party Jollof Tomato Paste",units:[["Roll",1150],["Piece",250]]},
-
 {name:"Small Sonia Sachet Tomato Paste",units:[["Roll",900],["Piece",200]]},
-
 {name:"Medium Sonia Sachet Tomato Paste",units:[["Piece",700]]},
-
 {name:"Big Sonia Sachet Tomato Paste",units:[["Piece",1200]]},
-
 {name:"Small Tin Tomato Paste",units:[["Piece",750]]},
-
 {name:"Big Tin Tomato Paste",units:[["Piece",1300]]}
 
 ];
@@ -847,8 +875,13 @@ const groceryProducts=[
 
 $("importBtn").onclick=async()=>{
 
+if(!auth.currentUser){
+message("importMessage","Please sign in first.");
+return;
+}
+
 if(!confirm(
-"Import the grocery list into Mummy Zoe Super Store? Existing products with matching names will be skipped."
+"Import all 60 grocery products into Mummy Zoe Super Store? Existing matching products will be skipped."
 ))return;
 
 const button=$("importBtn");
@@ -896,27 +929,4 @@ await loadProducts();
 
 message(
 "importMessage",
-"Import complete! "+added+" products added. "+skipped+" existing products skipped."
-);
-
-}catch(e){
-
-message(
-"importMessage",
-"Import stopped: "+e.message+". You can press Import again; already imported products will be skipped."
-);
-
-await loadProducts().catch(()=>{});
-
-}finally{
-
-button.disabled=false;
-button.textContent="Import Grocery Products";
-
-}
-
-};
-
-</script>
-</body>
-</html>
+"Import complete! "+added+" products added and "+skipped+" exist
