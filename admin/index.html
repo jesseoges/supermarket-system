@@ -47,7 +47,7 @@ small{color:#777}
 
 <header>
 <h1>Supermarket Admin</h1>
-<p>Inventory • Prices • Pictures • POS Charges</p>
+<p>Inventory • Prices • Pictures</p>
 </header>
 
 <div class="container">
@@ -99,61 +99,6 @@ small{color:#777}
 <div id="inventory"></div>
 </section>
 
-<section class="panel">
-<h2>Withdrawal Charges</h2>
-<p>₦500 withdrawal = ₦100 charge. ₦1,000–₦5,000 = ₦100 charge. Above ₦5,000, add ₦100 for each additional ₦500 bracket.</p>
-
-<div class="row">
-<div>
-<label>Base amount (₦)</label>
-<input id="withdrawBase" type="number" value="500">
-</div>
-
-<div>
-<label>Base charge (₦)</label>
-<input id="withdrawCharge" type="number" value="100">
-</div>
-
-<div>
-<label>Additional bracket (₦)</label>
-<input id="withdrawStep" type="number" value="500">
-</div>
-
-<div>
-<label>Additional charge (₦)</label>
-<input id="withdrawExtra" type="number" value="100">
-</div>
-</div>
-
-<button id="saveWithdrawal">Save Withdrawal Settings</button>
-<p id="withdrawMessage"></p>
-</section>
-
-<section class="panel">
-<h2>Transfer Charges</h2>
-<p>₦1,000–₦5,000 transfer = ₦100 charge.</p>
-
-<div class="row">
-<div>
-<label>Minimum transfer (₦)</label>
-<input id="transferMin" type="number" value="1000">
-</div>
-
-<div>
-<label>Maximum amount (₦)</label>
-<input id="transferMax" type="number" value="5000">
-</div>
-
-<div>
-<label>Charge (₦)</label>
-<input id="transferCharge" type="number" value="100">
-</div>
-</div>
-
-<button id="saveTransfer">Save Transfer Settings</button>
-<p id="transferMessage"></p>
-</section>
-
 </div>
 </div>
 
@@ -176,9 +121,7 @@ addDoc,
 getDocs,
 doc,
 updateDoc,
-deleteDoc,
-setDoc,
-getDoc
+deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* FIREBASE CONFIGURATION */
@@ -228,7 +171,6 @@ $("dashboard").classList.toggle("hidden",!user);
 if(user){
 try{
 await loadProducts();
-await loadSettings();
 }catch(e){
 alert("Loading failed: "+e.message);
 }
@@ -585,109 +527,6 @@ await loadProducts();
 }catch(e){
 
 alert("Delete failed: "+e.message);
-
-}
-
-}
-
-/* WITHDRAWAL SETTINGS */
-
-$("saveWithdrawal").onclick=async()=>{
-
-const base=Number($("withdrawBase").value);
-const charge=Number($("withdrawCharge").value);
-const step=Number($("withdrawStep").value);
-const extra=Number($("withdrawExtra").value);
-
-if(base<=0||charge<0||step<=0||extra<0){
-message("withdrawMessage","Enter valid withdrawal settings.");
-return;
-}
-
-try{
-
-await setDoc(doc(db,"settings","withdrawal"),{
-base,
-charge,
-step,
-extra
-});
-
-message("withdrawMessage","Withdrawal settings saved successfully.");
-
-}catch(e){
-
-message("withdrawMessage","Failed: "+e.message);
-
-}
-
-};
-
-/* TRANSFER SETTINGS */
-
-$("saveTransfer").onclick=async()=>{
-
-const minimum=Number($("transferMin").value);
-const maximum=Number($("transferMax").value);
-const charge=Number($("transferCharge").value);
-
-if(minimum<=0||maximum<minimum||charge<0){
-message("transferMessage","Enter valid transfer settings.");
-return;
-}
-
-try{
-
-await setDoc(doc(db,"settings","transfer"),{
-minimum,
-maximum,
-charge
-});
-
-message("transferMessage","Transfer settings saved successfully.");
-
-}catch(e){
-
-message("transferMessage","Failed: "+e.message);
-
-}
-
-};
-
-/* LOAD SETTINGS */
-
-async function loadSettings(){
-
-try{
-
-const w=await getDoc(doc(db,"settings","withdrawal"));
-
-if(w.exists()){
-
-const d=w.data();
-
-$("withdrawBase").value=d.base??500;
-$("withdrawCharge").value=d.charge??100;
-$("withdrawStep").value=d.step??500;
-$("withdrawExtra").value=d.extra??100;
-
-}
-
-const t=await getDoc(doc(db,"settings","transfer"));
-
-if(t.exists()){
-
-const d=t.data();
-
-$("transferMin").value=d.minimum??1000;
-$("transferMax").value=d.maximum??5000;
-$("transferCharge").value=d.charge??100;
-
-}
-
-}catch(e){
-
-console.log("Settings load:",e.message);
 
 }
 
