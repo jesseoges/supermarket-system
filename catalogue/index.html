@@ -3,229 +3,422 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mummy Zoe Super Store</title>
+<meta name="theme-color" content="#321052">
+<title>Mummy Zoe Super Store | Catalogue</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root{
---purple:#55228c;
---deep:#321052;
---lavender:#f3ebfb;
---light:#faf8fd;
---text:#292333;
---muted:#81788b;
---border:#eee7f4;
+  --purple:#65349a;
+  --deep:#321052;
+  --lavender:#f3ebfb;
+  --light:#faf8fd;
+  --white:#fff;
+  --text:#292333;
+  --muted:#81788b;
+  --border:#eee7f4;
+  --gold:#b18a54;
+  --shadow:0 12px 35px rgba(50,16,82,.07);
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
+
+html{scroll-behavior:smooth}
+
 body{
-font-family:'DM Sans',sans-serif;
-background:var(--light);
-color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  background:var(--light);
+  color:var(--text);
 }
+
+/* HEADER */
+
 header{
-background:white;
-border-bottom:1px solid var(--border);
-position:sticky;
-top:0;
-z-index:10;
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:20;
+  backdrop-filter:blur(12px);
 }
+
 .nav{
-max-width:1200px;
-margin:auto;
-padding:18px 5%;
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:20px;
+  max-width:1250px;
+  margin:auto;
+  padding:17px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
 }
+
 .logo{
-font-family:'Playfair Display',serif;
-color:var(--deep);
-font-size:23px;
-font-weight:700;
+  font-family:'Playfair Display',serif;
+  color:var(--deep);
+  font-size:23px;
+  font-weight:700;
 }
+
 .logo span{color:var(--purple)}
-nav{display:flex;align-items:center;gap:25px}
+
+nav{
+  display:flex;
+  align-items:center;
+  gap:27px;
+}
+
 nav a{
-text-decoration:none;
-color:var(--text);
-font-size:14px;
-font-weight:600;
+  text-decoration:none;
+  color:var(--text);
+  font-size:13px;
+  font-weight:600;
+  transition:.2s;
 }
+
 nav a:hover{color:var(--purple)}
+
 .admin-link{
-background:var(--purple);
-color:white!important;
-padding:11px 19px;
-border-radius:8px;
+  background:var(--deep);
+  color:white!important;
+  padding:11px 19px;
+  border-radius:7px;
 }
+
+/* HERO */
+
 .hero{
-background:linear-gradient(120deg,#321052,#7040a0);
-color:white;
-padding:75px 6%;
-text-align:center;
+  background:
+    radial-gradient(circle at 15% 20%,rgba(255,255,255,.12),transparent 30%),
+    linear-gradient(120deg,#28103e,#563080 60%,#7040a0);
+  color:white;
+  padding:85px 6%;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
 }
+
+.hero:after{
+  content:"";
+  position:absolute;
+  width:260px;
+  height:260px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:50%;
+  right:-90px;
+  bottom:-160px;
+}
+
 .hero small{
-text-transform:uppercase;
-letter-spacing:3px;
-color:#e4d1fa;
-font-size:11px;
-font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:4px;
+  color:#e5d3f5;
+  font-size:11px;
+  font-weight:700;
 }
+
 .hero h1{
-font-family:'Playfair Display',serif;
-font-size:clamp(34px,6vw,58px);
-margin:18px 0 12px;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(36px,6vw,62px);
+  margin:19px 0 13px;
+  line-height:1.12;
 }
-.hero p{color:#eee2fa;font-size:15px}
+
+.hero p{
+  color:#eee2fa;
+  font-size:14px;
+  line-height:1.8;
+}
+
+.hero-line{
+  width:55px;
+  height:2px;
+  background:var(--gold);
+  margin:25px auto 0;
+}
+
+/* CATALOGUE */
+
 .shop{
-max-width:1200px;
-margin:auto;
-padding:45px 5%;
+  max-width:1250px;
+  margin:auto;
+  padding:55px 5%;
 }
-.section-heading{margin-bottom:25px}
+
+.section-heading{
+  text-align:center;
+  margin-bottom:32px;
+}
+
+.section-heading small{
+  color:var(--gold);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
 .section-heading h2{
-font-family:'Playfair Display',serif;
-font-size:32px;
-color:var(--deep);
+  font-family:'Playfair Display',serif;
+  font-size:clamp(29px,4vw,38px);
+  color:var(--deep);
+  margin-top:9px;
 }
+
 .section-heading p{
-color:var(--muted);
-margin-top:7px;
-font-size:14px;
+  color:var(--muted);
+  margin-top:9px;
+  font-size:13px;
 }
+
+/* FILTERS */
+
 .filters{
-display:grid;
-grid-template-columns:1fr 220px;
-gap:12px;
-margin-bottom:28px;
+  display:grid;
+  grid-template-columns:1fr 230px;
+  gap:12px;
+  margin-bottom:23px;
 }
-.filters input,.filters select{
-width:100%;
-padding:14px;
-border:1px solid var(--border);
-border-radius:9px;
-background:white;
-font-family:inherit;
-font-size:14px;
-outline:none;
+
+.filters input,
+.filters select{
+  width:100%;
+  padding:15px 16px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:white;
+  font-family:inherit;
+  font-size:13px;
+  outline:none;
+  color:var(--text);
 }
-.filters input:focus,.filters select:focus{
-border-color:var(--purple);
+
+.filters input:focus,
+.filters select:focus{
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(101,52,154,.08);
 }
+
 .product-count{
-font-size:13px;
-color:var(--muted);
-margin-bottom:17px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:18px;
 }
+
+/* PRODUCT GRID */
+
 .products{
-display:grid;
-grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
-gap:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(215px,1fr));
+  gap:20px;
 }
+
 .product-card{
-background:white;
-border:1px solid var(--border);
-border-radius:13px;
-overflow:hidden;
-transition:.2s;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
 }
+
 .product-card:hover{
-transform:translateY(-3px);
-box-shadow:0 10px 25px rgba(65,30,95,.09);
+  transform:translateY(-4px);
+  box-shadow:var(--shadow);
 }
+
 .product-image{
-height:175px;
-background:#f4eff8;
-display:flex;
-align-items:center;
-justify-content:center;
-overflow:hidden;
+  height:175px;
+  background:linear-gradient(145deg,#f8f3fc,#eee5f7);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
 }
+
 .product-image img{
-width:100%;
-height:100%;
-object-fit:contain;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  padding:12px;
 }
+
 .no-image{
-color:#a99bb7;
-font-size:13px;
+  color:#a99bb7;
+  font-size:12px;
+  letter-spacing:.5px;
 }
+
 .product-info{padding:16px}
+
 .category{
-display:inline-block;
-background:var(--lavender);
-color:var(--purple);
-padding:5px 9px;
-border-radius:20px;
-font-size:10px;
-font-weight:700;
-margin-bottom:9px;
+  display:inline-block;
+  background:var(--lavender);
+  color:var(--purple);
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.5px;
+  margin-bottom:10px;
+  text-transform:uppercase;
 }
+
 .product-info h3{
-font-size:16px;
-margin-bottom:12px;
-color:var(--deep);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.5;
+  color:var(--deep);
+  margin-bottom:14px;
+  min-height:42px;
 }
-.price-list{display:grid;gap:7px}
+
+/* PRICE LIST */
+
+.price-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:var(--muted);
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  font-weight:800;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+
+.price-list{
+  display:grid;
+}
+
 .price-row{
-display:flex;
-justify-content:space-between;
-gap:10px;
-font-size:12px;
-padding-top:7px;
-border-top:1px solid #f1edf4;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:10px 0;
+  border-bottom:1px solid #f3eff6;
+  font-size:11px;
 }
-.price-row span:first-child{color:var(--muted)}
+
+.price-row:last-child{border-bottom:0}
+
+.price-row span:first-child{
+  color:var(--muted);
+  font-weight:500;
+}
+
 .price-row strong{
-color:var(--purple);
-white-space:nowrap;
+  color:var(--purple);
+  font-size:12px;
+  white-space:nowrap;
+  font-weight:800;
 }
-.empty{
-grid-column:1/-1;
-text-align:center;
-padding:55px 15px;
-color:var(--muted);
-background:white;
-border-radius:12px;
+
+/* EMPTY AND LOADING */
+
+.empty,.status{
+  grid-column:1/-1;
+  text-align:center;
+  padding:55px 15px;
+  color:var(--muted);
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  font-size:13px;
 }
-.status{
-text-align:center;
-padding:35px;
-color:var(--muted);
-grid-column:1/-1;
-}
+
+.status{padding:35px}
+
+/* FOOTER */
+
 footer{
-background:var(--deep);
-color:white;
-text-align:center;
-padding:30px 15px;
-font-size:13px;
-margin-top:40px;
+  background:var(--deep);
+  color:white;
+  text-align:center;
+  padding:42px 15px;
+  font-size:12px;
+  margin-top:35px;
 }
+
 footer strong{
-font-family:'Playfair Display',serif;
-font-size:19px;
+  font-family:'Playfair Display',serif;
+  font-size:23px;
 }
-footer p{color:#d6c6e5;margin-top:8px}
-@media(max-width:600px){
-.nav{padding:15px 4%}
-.logo{font-size:18px}
-nav{gap:12px}
-nav a{font-size:12px}
-.admin-link{padding:9px 11px}
-.hero{padding:60px 5%}
-.filters{grid-template-columns:1fr}
-.products{
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:11px;
+
+footer .footer-line{
+  width:40px;
+  height:2px;
+  background:var(--gold);
+  margin:15px auto;
 }
-.product-image{height:135px}
-.product-info{padding:11px}
-.product-info h3{font-size:14px}
-.price-row{font-size:11px}
+
+footer p{
+  color:#d6c6e5;
+  margin-top:8px;
+  line-height:1.7;
+}
+
+/* MOBILE */
+
+@media(max-width:650px){
+
+  .nav{padding:14px 4%;gap:10px}
+
+  .logo{font-size:17px}
+
+  nav{gap:12px}
+
+  nav a{font-size:11px}
+
+  .admin-link{padding:9px 10px}
+
+  .hero{padding:65px 5%}
+
+  .hero h1{font-size:37px}
+
+  .shop{padding:40px 4%}
+
+  .filters{grid-template-columns:1fr}
+
+  .products{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:11px;
+  }
+
+  .product-image{height:130px}
+
+  .product-info{padding:11px}
+
+  .product-info h3{
+    font-size:12px;
+    min-height:38px;
+  }
+
+  .price-row{
+    font-size:10px;
+    padding:8px 0;
+  }
+
+  .price-row strong{font-size:11px}
+
+  .price-heading{font-size:8px}
+
+  .category{font-size:8px}
+}
+
+@media(max-width:350px){
+  .logo{font-size:15px}
+  nav{gap:8px}
+  nav a{font-size:10px}
 }
 </style>
 </head>
@@ -233,46 +426,57 @@ gap:11px;
 <body>
 
 <header>
-<div class="nav">
-<div class="logo">Mummy Zoe <span>Super Store</span></div>
-<nav>
-<a href="#home">Home</a>
-<a href="#products">Products</a>
-<a class="admin-link" href="https://jesseoges.github.io/supermarket-system/admin/">Admin</a>
-</nav>
-</div>
+  <div class="nav">
+    <div class="logo">Mummy Zoe <span>Super Store</span></div>
+
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#products">Products</a>
+      <a class="admin-link" href="https://jesseoges.github.io/supermarket-system/admin/">Admin</a>
+    </nav>
+  </div>
 </header>
 
 <section class="hero" id="home">
-<small>Welcome to our store</small>
-<h1>Mummy Zoe Super Store</h1>
-<p>Quality products. Everyday essentials. Convenient shopping.</p>
+  <small>Welcome to our store</small>
+  <h1>Mummy Zoe<br>Super Store</h1>
+  <p>Quality products. Everyday essentials. Convenient shopping.</p>
+  <div class="hero-line"></div>
 </section>
 
 <main class="shop" id="products">
-<div class="section-heading">
-<h2>Our Products</h2>
-<p>Browse our available products and prices.</p>
-</div>
 
-<div class="filters">
-<input type="search" id="search" placeholder="Search for a product...">
-<select id="categoryFilter">
-<option value="all">All Categories</option>
-<option value="Groceries">Groceries</option>
-</select>
-</div>
+  <div class="section-heading">
+    <small>Our Collection</small>
+    <h2>Explore Our Products</h2>
+    <p>Find your everyday essentials and view prices by quantity.</p>
+  </div>
 
-<div class="product-count" id="productCount">Loading products...</div>
-<div class="products" id="productsGrid">
-<div class="status">Loading products...</div>
-</div>
+  <div class="filters">
+    <input type="search" id="search" placeholder="Search for a product...">
+
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+    </select>
+  </div>
+
+  <div class="product-count">
+    <span id="productCount">Loading products...</span>
+    <span>Prices in Nigerian Naira</span>
+  </div>
+
+  <div class="products" id="productsGrid">
+    <div class="status">Loading our products...</div>
+  </div>
+
 </main>
 
 <footer>
-<strong>Mummy Zoe Super Store</strong>
-<p>Thank you for shopping with us.</p>
-<p>© <span id="year"></span> Mummy Zoe Super Store</p>
+  <strong>Mummy Zoe Super Store</strong>
+  <div class="footer-line"></div>
+  <p>Quality products. Everyday essentials.</p>
+  <p>Thank you for shopping with us.</p>
+  <p>© <span id="year"></span> Mummy Zoe Super Store</p>
 </footer>
 
 <script type="module">
@@ -280,17 +484,20 @@ import {initializeApp} from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-getFirestore,collection,getDocs
+  getFirestore,
+  collection,
+  getDocs
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+/* FIREBASE CONFIGURATION */
+
 const firebaseConfig={
-apiKey:"AIzaSyB70VMlKNyybwacqwxRFaC7ePh_x789PNU",
-authDomain:"supermarket-system-fbae2.firebaseapp.com",
-projectId:"supermarket-system-fbae2",
-storageBucket:"supermarket-system-fbae2.appspot.com",
-messagingSenderId:"YOUR_SENDER_ID",
-appId:"1:308286409073:web:fc6f62nd8abb14a774eced0"
+  apiKey:"AIzaSyB70VMlKNyybwacqwxRFaC7ePh_x789PNU",
+  authDomain:"supermarket-system-fbae2.firebaseapp.com",
+  projectId:"supermarket-system-fbae2",
+  storageBucket:"supermarket-system-fbae2.appspot.com",
+  appId:"1:308286409073:web:fc6f62nd8abb14a774eced0"
 };
 
 const app=initializeApp(firebaseConfig);
@@ -301,7 +508,8 @@ const searchInput=document.getElementById("search");
 const categoryFilter=document.getElementById("categoryFilter");
 const count=document.getElementById("productCount");
 
-document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("year").textContent=
+new Date().getFullYear();
 
 /* COMPLETE BUILT-IN PRODUCT CATALOGUE */
 
@@ -366,203 +574,276 @@ const defaultProducts=[
 {name:"Big Sonia Sachet Tomato Paste",units:[["Piece",1200]]},
 {name:"Small Tin Tomato Paste",units:[["Piece",750]]},
 {name:"Big Tin Tomato Paste",units:[["Piece",1300]]}
-].map(p=>({
-...p,
-category:"Groceries",
-image:""
+].map(product=>({
+  ...product,
+  category:"Groceries",
+  image:""
 }));
 
 let allProducts=[...defaultProducts];
 
+/* PRICE FORMAT */
+
 function formatPrice(price){
-return "₦"+Number(price).toLocaleString("en-NG");
+  return "₦"+Number(price).toLocaleString("en-NG");
 }
+
+/* NORMALISE UNITS
+   Supports both:
+   ["Mudu",3000]
+   {name:"Mudu",price:3000}
+*/
+
+function normaliseUnits(units){
+  if(!Array.isArray(units))return [];
+
+  return units.map(unit=>{
+    if(Array.isArray(unit)){
+      return {
+        name:unit[0],
+        price:Number(unit[1])
+      };
+    }
+
+    return {
+      name:unit.name,
+      price:Number(unit.price)
+    };
+  }).filter(unit=>
+    unit.name &&
+    Number.isFinite(unit.price)
+  );
+}
+
+/* PRODUCT CARD */
 
 function createProductCard(product){
 
-const card=document.createElement("article");
-card.className="product-card";
+  const card=document.createElement("article");
+  card.className="product-card";
 
-const imageBox=document.createElement("div");
-imageBox.className="product-image";
+  const imageBox=document.createElement("div");
+  imageBox.className="product-image";
 
-if(product.image){
+  if(product.image){
 
-const img=document.createElement("img");
-img.src=product.image;
-img.alt=product.name||"Product image";
-img.loading="lazy";
+    const img=document.createElement("img");
+    img.src=product.image;
+    img.alt=product.name||"Product image";
+    img.loading="lazy";
 
-img.onerror=()=>{
-imageBox.innerHTML='<span class="no-image">Image unavailable</span>';
-};
+    img.onerror=()=>{
+      imageBox.innerHTML=
+      '<span class="no-image">Image unavailable</span>';
+    };
 
-imageBox.appendChild(img);
+    imageBox.appendChild(img);
 
-}else{
+  }else{
 
-imageBox.innerHTML='<span class="no-image">No image available</span>';
+    imageBox.innerHTML=
+    '<span class="no-image">Product image</span>';
 
+  }
+
+  const info=document.createElement("div");
+  info.className="product-info";
+
+  const category=document.createElement("span");
+  category.className="category";
+  category.textContent=product.category||"Groceries";
+
+  const name=document.createElement("h3");
+  name.textContent=product.name||"Unnamed product";
+
+  const heading=document.createElement("div");
+  heading.className="price-heading";
+
+  const quantityLabel=document.createElement("span");
+  quantityLabel.textContent="Quantity";
+
+  const priceLabel=document.createElement("span");
+  priceLabel.textContent="Price";
+
+  heading.append(quantityLabel,priceLabel);
+
+  const priceList=document.createElement("div");
+  priceList.className="price-list";
+
+  const units=normaliseUnits(product.units);
+
+  if(units.length){
+
+    units.forEach(unit=>{
+
+      const row=document.createElement("div");
+      row.className="price-row";
+
+      const unitName=document.createElement("span");
+      unitName.textContent=unit.name;
+
+      const price=document.createElement("strong");
+      price.textContent=formatPrice(unit.price);
+
+      row.append(unitName,price);
+      priceList.appendChild(row);
+
+    });
+
+  }else{
+
+    const unavailable=document.createElement("div");
+    unavailable.className="price-row";
+    unavailable.textContent="Price unavailable";
+    priceList.appendChild(unavailable);
+
+  }
+
+  info.append(category,name,heading,priceList);
+  card.append(imageBox,info);
+
+  return card;
 }
 
-const info=document.createElement("div");
-info.className="product-info";
+/* DISPLAY PRODUCTS */
 
-const category=document.createElement("span");
-category.className="category";
-category.textContent=product.category||"Groceries";
+function displayProducts(list){
 
-const name=document.createElement("h3");
-name.textContent=product.name||"Unnamed product";
+  grid.innerHTML="";
 
-const priceList=document.createElement("div");
-priceList.className="price-list";
+  count.textContent=
+  `${list.length} product${list.length===1?"":"s"} available`;
 
-if(Array.isArray(product.units)&&product.units.length){
+  if(!list.length){
 
-product.units.forEach(unit=>{
+    grid.innerHTML=
+    '<div class="empty">No products found. Try another search.</div>';
 
-const row=document.createElement("div");
-row.className="price-row";
+    return;
+  }
 
-const unitName=document.createElement("span");
-unitName.textContent=unit.name||"Price";
-
-const price=document.createElement("strong");
-price.textContent=formatPrice(unit.price);
-
-row.append(unitName,price);
-priceList.appendChild(row);
-
-});
-
+  list.forEach(product=>{
+    grid.appendChild(createProductCard(product));
+  });
 }
 
-info.append(category,name,priceList);
-card.append(imageBox,info);
-
-return card;
-
-}
-
-function displayProducts(products){
-
-grid.innerHTML="";
-
-count.textContent=
-`${products.length} product${products.length===1?"":"s"} found`;
-
-if(!products.length){
-
-grid.innerHTML=
-'<div class="empty">No products found. Try another search.</div>';
-
-return;
-
-}
-
-products.forEach(product=>{
-grid.appendChild(createProductCard(product));
-});
-
-}
+/* SEARCH AND FILTER */
 
 function applyFilters(){
 
-const search=searchInput.value.toLowerCase().trim();
-const category=categoryFilter.value;
+  const search=searchInput.value.toLowerCase().trim();
+  const category=categoryFilter.value;
 
-const filtered=allProducts.filter(product=>{
+  const filtered=allProducts.filter(product=>{
 
-const matchesSearch=
-(product.name||"").toLowerCase().includes(search);
+    const matchesSearch=
+      (product.name||"").toLowerCase().includes(search);
 
-const matchesCategory=
-category==="all"||product.category===category;
+    const matchesCategory=
+      category==="all"||product.category===category;
 
-return matchesSearch&&matchesCategory;
+    return matchesSearch&&matchesCategory;
 
-});
+  });
 
-displayProducts(filtered);
-
+  displayProducts(filtered);
 }
+
+/* CATEGORY OPTIONS */
 
 function populateCategories(){
 
-const categories=[
-...new Set(allProducts.map(p=>p.category).filter(Boolean))
-].sort();
+  const categories=[
+    ...new Set(
+      allProducts.map(product=>product.category).filter(Boolean)
+    )
+  ].sort();
 
-categoryFilter.innerHTML=
-'<option value="all">All Categories</option>';
+  categoryFilter.innerHTML=
+  '<option value="all">All Categories</option>';
 
-categories.forEach(category=>{
+  categories.forEach(category=>{
 
-const option=document.createElement("option");
-option.value=category;
-option.textContent=category;
-categoryFilter.appendChild(option);
+    const option=document.createElement("option");
+    option.value=category;
+    option.textContent=category;
 
-});
+    categoryFilter.appendChild(option);
 
+  });
 }
+
+/* LOAD FIREBASE PRODUCTS */
 
 async function loadProducts(){
 
-try{
+  try{
 
-const snapshot=await getDocs(collection(db,"products"));
+    const snapshot=await getDocs(collection(db,"products"));
 
-const firebaseProducts=snapshot.docs.map(d=>({
-id:d.id,
-...d.data()
-}));
+    const firebaseProducts=snapshot.docs.map(document=>({
+      id:document.id,
+      ...document.data()
+    }));
 
-/* Firebase records replace matching built-in products.
-   Built-in products remain visible if they are not yet imported. */
+    const firebaseMap=new Map(
+      firebaseProducts.map(product=>[
+        (product.name||"").trim().toLowerCase(),
+        product
+      ])
+    );
 
-const firebaseMap=new Map(
-firebaseProducts.map(p=>[
-(p.name||"").trim().toLowerCase(),
-p
-])
-);
+    const builtInNames=new Set(
+      defaultProducts.map(product=>
+        product.name.trim().toLowerCase()
+      )
+    );
 
-const builtInNames=new Set(
-defaultProducts.map(p=>p.name.trim().toLowerCase())
-);
+    /* Firebase products replace matching built-in products */
 
-const updatedDefaults=defaultProducts.map(product=>{
+    const updatedDefaults=defaultProducts.map(product=>{
 
-const saved=firebaseMap.get(product.name.trim().toLowerCase());
+      const saved=firebaseMap.get(
+        product.name.trim().toLowerCase()
+      );
 
-return saved?{...product,...saved}:product;
+      return saved
+        ? {...product,...saved}
+        : product;
 
-});
+    });
 
-const additionalProducts=firebaseProducts.filter(p=>
-!builtInNames.has((p.name||"").trim().toLowerCase())
-);
+    /* Additional products created in the admin dashboard */
 
-allProducts=[...updatedDefaults,...additionalProducts];
+    const additionalProducts=firebaseProducts.filter(product=>
+      !builtInNames.has(
+        (product.name||"").trim().toLowerCase()
+      )
+    );
 
-}catch(error){
+    allProducts=[
+      ...updatedDefaults,
+      ...additionalProducts
+    ];
 
-console.error("Firebase loading error:",error);
+  }catch(error){
 
-/* Still display the built-in products if Firebase is unavailable. */
+    console.error("Firebase loading error:",error);
 
-allProducts=[...defaultProducts];
+    /* Keep built-in products visible if Firebase is unavailable */
 
+    allProducts=[...defaultProducts];
+
+  }
+
+  populateCategories();
+  displayProducts(allProducts);
 }
 
-populateCategories();
-displayProducts(allProducts);
-
-}
+/* EVENTS */
 
 searchInput.addEventListener("input",applyFilters);
+
 categoryFilter.addEventListener("change",applyFilters);
 
 loadProducts();
