@@ -867,8 +867,7 @@ const groceryProducts=[
 {name:"Medium Sonia Sachet Tomato Paste",units:[["Piece",700]]},
 {name:"Big Sonia Sachet Tomato Paste",units:[["Piece",1200]]},
 {name:"Small Tin Tomato Paste",units:[["Piece",750]]},
-{name:"Big Tin Tomato Paste",units:[["Piece",1300]]}
-
+{name:"Big Tin Tomato Paste",units:[["Piece",1300]]
 ];
 
 /* IMPORT GROCERY PRODUCTS */
@@ -881,7 +880,7 @@ return;
 }
 
 if(!confirm(
-"Import all 60 grocery products into Mummy Zoe Super Store? Existing matching products will be skipped."
+"Import all 60 grocery products? Existing matching products will be skipped."
 ))return;
 
 const button=$("importBtn");
@@ -929,4 +928,22 @@ await loadProducts();
 
 message(
 "importMessage",
-"Import complete! "+added+" products added and "+skipped+" exist
+"Import complete! "+added+" products added and "+skipped+" already existed."
+);
+
+}catch(e){
+
+message("importMessage","Import failed: "+e.message);
+
+}finally{
+
+button.disabled=false;
+button.textContent="Import Grocery Products";
+
+}
+
+};
+
+</script>
+</body>
+</html>
